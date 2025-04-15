@@ -1,0 +1,66 @@
+version: '3.9'
+
+services:
+  frontend:
+    build:
+      context: ./barcarena-sustentavel-frontend
+    container_name: barcarena-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - rede-barcarena
+
+  backend:
+    build:
+      context: ./barcarena-sustentavel-api
+    container_name: barcarena-backend
+    ports:
+      - "8081:8081"
+    environment:
+      - DATABASE_URL=postgresql://barcarena_sustentavel:barcarenasustentavel@postgres:5432/barcarena_sustentavel
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+    depends_on:
+      - postgres
+      - minio
+    networks:
+      - rede-barcarena
+
+  postgres:
+    image: postgres:16.4
+    container_name: barcarena-postgresql
+    environment:
+      - POSTGRES_DB=barcarena_sustentavel
+      - POSTGRES_USER=barcarena_sustentavel
+      - POSTGRES_PASSWORD=barcarenasustentavel
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./initdb.sh:/docker-entrypoint-initdb.d/initdb.sh
+    networks:
+      - rede-barcarena
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2022-02-18T01-50-10Z
+    container_name: barcarena-minio
+    command: minio server /data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+      - MINIO_ADDRESS=:9000
+      - MINIO_CONSOLE_ADDRESS=:9001
+    volumes:
+      - ./data:/volume-dados-barcarena
+    networks:
+      - rede-barcarena
+
+networks:
+  rede-barcarena:
+    driver: bridge
+
