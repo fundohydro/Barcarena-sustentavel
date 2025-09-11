@@ -1,4 +1,4 @@
-version: '3.9'
+version: "3.9"
 
 services:
   frontend:
@@ -7,6 +7,7 @@ services:
     container_name: barcarena-frontend
     ports:
       - "3000:80"
+      - "3001:443"
     depends_on:
       - backend
     networks:
@@ -63,4 +64,3 @@ services:
 networks:
   rede-barcarena:
     driver: bridge
-
