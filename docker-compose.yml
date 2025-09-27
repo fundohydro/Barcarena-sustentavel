@@ -7,7 +7,7 @@ services:
     container_name: barcarena-frontend
     ports:
       - "3000:80"
-      - "3001:443"
+      - "443:443"
     depends_on:
       - backend
     networks:
